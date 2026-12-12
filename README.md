@@ -14,6 +14,7 @@ A basketball coach's tactics board that runs in the browser. Coaches place playe
 - A note per step, shown during playback / 每一步可写说明，播放时显示
 - 7 sample plays: Pick & Roll, Give & Go, Down Screen, Backdoor Cut, Dribble Handoff, Drive & Kick, Box BLOB / 7 个示例战术
 - Chinese / English switch / 中英文切换
+- Share link: the play travels inside the URL and auto-plays when opened / 分享链接：战术编码在网址里，打开后自动播放
 - Save plays in the browser, or share them as JSON / 战术保存在浏览器里，也可以导出 JSON 分享
 
 It is a single `index.html` with no build step. Saved plays live in each viewer's browser (localStorage); use Export / Import JSON to move a play between devices.
