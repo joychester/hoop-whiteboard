@@ -1,0 +1,21 @@
+# hoop-whiteboard
+
+A basketball coach's tactics board that runs in the browser. Coaches place players, draw cuts, screens, dribbles, passes and shots step by step, then play the play back as an animation so players can see what the coach means.
+
+一个在浏览器里用的篮球战术板：教练摆好球员站位，按步骤画出跑位、掩护、运球、传球和投篮，再用动画播放出来，让球员一看就懂。
+
+**Open it / 打开：** https://joychester.github.io/hoop-whiteboard/
+
+## Features / 功能
+
+- Half court with offense (1–5) and defense (X1–X5) / 半场，进攻 1–5 号，防守 X1–X5
+- Tools: place, cut, screen, pass, shoot, erase, undo / 工具：摆位、跑位、掩护、传球、投篮、擦除、撤销
+- Playback: play, pause, replay, previous / next step, scrubber, 0.5×–4× speed / 播放、暂停、重播、上一步 / 下一步、进度条、0.5×–4× 倍速
+- A note per step, shown during playback / 每一步可写说明，播放时显示
+- 7 sample plays: Pick & Roll, Give & Go, Down Screen, Backdoor Cut, Dribble Handoff, Drive & Kick, Box BLOB / 7 个示例战术
+- Chinese / English switch / 中英文切换
+- Save plays in the browser, or share them as JSON / 战术保存在浏览器里，也可以导出 JSON 分享
+
+It is a single `index.html` with no build step. Saved plays live in each viewer's browser (localStorage); use Export / Import JSON to move a play between devices.
+
+整个项目只有一个 `index.html`，不需要构建。保存的战术存在各自的浏览器里，换设备请用“导出 / 导入 JSON”。
