@@ -9,7 +9,8 @@ A basketball coach's tactics board that runs in the browser. Coaches place playe
 ## Features / 功能
 
 - Half court with offense (1–5) and defense (X1–X5) / 半场，进攻 1–5 号，防守 X1–X5
-- Tools: place, cut, screen, pass, shoot, erase, undo / 工具：摆位、跑位、掩护、传球、投篮、擦除、撤销
+- Tools: place, run, screen, pass, shoot, order, erase, undo / 工具：摆位、跑位、掩护、传球、投篮、顺序、擦除、撤销
+- Order within a step: same number runs together, lower number goes first / 步内顺序：数字相同同时进行，数字小的先做
 - Playback: play, pause, replay, previous / next step, scrubber, 0.5×–4× speed / 播放、暂停、重播、上一步 / 下一步、进度条、0.5×–4× 倍速
 - A note per step, shown during playback / 每一步可写说明，播放时显示
 - 7 sample plays: Pick & Roll, Give & Go, Down Screen, Backdoor Cut, Dribble Handoff, Drive & Kick, Box BLOB / 7 个示例战术
