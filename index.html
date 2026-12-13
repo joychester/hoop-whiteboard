@@ -207,7 +207,7 @@ const PEN=[['Pick & Roll',['#4 comes up and screens on the ball handler’s righ
 let lang=(()=>{try{const v=localStorage.getItem('cb-lang');if(v==='zh'||v==='en')return v}catch(e){}return/^zh/i.test(navigator.language||'')?'zh':'en'})();
 const L=(k,...a)=>(DICT[lang][k]||k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const nk=()=>lang==='en'?'ne':'note',ok=()=>lang==='en'?'note':'ne';
-const SPEEDS=[.5,.75,1,2];
+const SPEEDS=[.5,.75,1,1.5,2];
 
 const O=(i,x,y)=>({id:'o'+i,t:'o',n:''+i,x,y}),D=(i,x,y)=>({id:'d'+i,t:'d',n:'X'+i,x,y});
 const PRESETS=[
