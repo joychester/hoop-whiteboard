@@ -6,10 +6,15 @@ A basketball coach's tactics board that runs in the browser. Coaches place playe
 
 **Open it / 打开：** https://joychester.github.io/hoop-whiteboard/
 
+![Pick & Roll mid-play on desktop, with named players and cartoon avatars / 桌面版：挡拆播放中，球员带名字和卡通头像](docs/screenshot-desktop.png)
+
+<p align="center"><img src="docs/screenshot-mobile.png" width="320" alt="Mobile view in Chinese / 手机版中文界面"></p>
+
 ## Features / 功能
 
 - Half court with offense (1–5) and defense (X1–X5) / 半场，进攻 1–5 号，防守 X1–X5
 - Tools: place, run, screen, pass, shoot, order, erase, undo / 工具：摆位、跑位、掩护、传球、投篮、顺序、擦除、撤销
+- Animation details: dribble bounce, arcing shot into the hoop, screener plants both feet, cutters reach out for the ball / 动画细节：运球弹跳、投篮弧线入筐、掩护站稳双脚、切入伸手要球
 - Order within a step: same number runs together, lower number goes first / 步内顺序：数字相同同时进行，数字小的先做
 - Playback: play, pause, replay, previous / next step, scrubber, 0.5×–2× speed / 播放、暂停、重播、上一步 / 下一步、进度条、0.5×–2× 倍速
 - A note per step, shown during playback / 每一步可写说明，播放时显示
