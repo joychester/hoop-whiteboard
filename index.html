@@ -114,6 +114,14 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
 .legend svg{width:34px;height:14px;vertical-align:middle;margin-right:4px}
 .danger{color:var(--acc)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pl{display:flex;gap:8px;align-items:center}
+.avb{width:44px;height:44px;padding:0;border-radius:50%;border:0;background:none;flex:none}
+.avb svg,.pick svg{width:44px;height:44px;display:block}
+.pl input{flex:1;font-size:16px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;width:100%}
+.pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--soft);border-radius:12px}
+.pick button{width:46px;height:46px;padding:0;border-radius:50%;border:2px solid transparent;background:none}
+.pick button.on{border-color:var(--acc)}
 .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 [hidden]{display:none!important}
 #shareUrl{flex:1 1 200px;font-size:16px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 12px}
@@ -137,6 +145,11 @@ textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px
       <button id="delstep" class="danger" data-i="delstep">删除本步</button>
       <button id="blank" data-i="blank">新建空白战术</button>
     </div>
+  </div>
+  <div class="card">
+    <h2 data-i="players">球员</h2>
+    <p class="tip" style="margin:0 0 10px" data-i="plTip">给球员起名字、选卡通头像。名字会代替号码显示，也会跟着分享链接一起发出去。</p>
+    <div class="plist" id="plist"></div>
   </div>
   <div class="card">
     <h2 data-i="lib">战术库</h2>
@@ -176,11 +189,11 @@ const TOOLS=['place','run','screen','pass','shoot','order','erase'];
 const DICT={zh:{title:'篮球战术板',doc:'篮球战术板',namePh:'战术名称',tools:'画图工具',undo:'撤销',clr:'清空本步',def:'显示防守',steps:'步骤（一步里的动作默认同时进行，用“顺序”工具调整先后）',notePh:'给这一步写一句说明，播放时显示',delstep:'删除本步',blank:'新建空白战术',lib:'战术库',save:'保存',delsave:'删除',libtip:'示例战术随时可载入；保存的战术只存在这台设备的浏览器里，要换设备请用下面的 JSON。',io:'导出 / 导入 JSON',copy:'复制',imp:'导入',legend:'图例',lg1:'跑位',lg2:'运球',lg3:'掩护',lg4:'传球 / 投篮',load:'载入战术…',samples:'示例战术',mine:'我的战术',replay:'重播',prev:'上一步',next:'下一步',play:'播放',pause:'暂停',scrub:'进度',speed:'速度',
  t_place:'摆位',t_run:'跑位',t_screen:'掩护',t_pass:'传球',t_shoot:'投篮',t_order:'顺序',h_order:'轻点路线和传球线上的数字调整先后：数字相同的同时进行，数字小的先做。也可以直接点球员。',t_erase:'擦除',h_shoot:'轻点场地任意位置，让本步的持球人投篮（球在跑位结束后出手）。也可以用传球工具把球拖到篮筐。',shotSet:'{0} 投篮',
  h_place:'拖动球员调整初始站位（仅第 1 步）；轻点进攻球员把球给她。',h_run:'普通跑动：按住球员，拖出她要跑的路线。持球人画的路线会自动显示为运球。',h_screen:'从球员身上拖到掩护位置，末端显示掩护横线。',h_pass:'从持球人拖到接球人；拖到篮筐就是投篮。投篮后可从篮筐拖给抢板球员。',h_erase:'轻点球员，删除她在本步的路线和相关传球。',
- placeOnly:'摆位只在第 1 步；之后的位置由跑位决定',noBall:'这一步没有球',fromHolder:'从持球人（{0}）开始拖',gave:'球给了 {0}',shot:'投篮',newStep:'第 {0} 步：从上一步结束的位置开始画',nothingUndo:'没有可撤销的操作',keepOne:'至少保留一步',newDone:'已新建，按“撤销”可找回刚才的战术',loaded:'已载入：{0}',overwrote:'已覆盖保存：{0}',saved:'已保存：{0}',notInLib:'库里没有叫这个名字的战术',deleted:'已从库中删除',copied:'已复制',manual:'请手动复制选中的文字',imported:'已导入',badJson:'JSON 格式不对',untitled:'未命名战术',newName:'新战术',hoop:'篮筐',num:'{0}号',stepN:'第{0}步',share:'分享链接',shareTip:'生成一个包含当前战术的链接，球员打开后会自动播放。',linkCopied:'链接已复制，可以发给球员了',sharedLoaded:'已打开分享的战术：{0}',badLink:'这个分享链接读不出来',addStep:'添加一步',court:'半场战术板'},
+ placeOnly:'摆位只在第 1 步；之后的位置由跑位决定',noBall:'这一步没有球',fromHolder:'从持球人（{0}）开始拖',gave:'球给了 {0}',shot:'投篮',newStep:'第 {0} 步：从上一步结束的位置开始画',nothingUndo:'没有可撤销的操作',keepOne:'至少保留一步',newDone:'已新建，按“撤销”可找回刚才的战术',loaded:'已载入：{0}',overwrote:'已覆盖保存：{0}',saved:'已保存：{0}',notInLib:'库里没有叫这个名字的战术',deleted:'已从库中删除',copied:'已复制',manual:'请手动复制选中的文字',imported:'已导入',badJson:'JSON 格式不对',untitled:'未命名战术',newName:'新战术',hoop:'篮筐',num:'{0}号',stepN:'第{0}步',players:'球员',plTip:'给球员起名字、选卡通头像。名字会代替号码显示，也会跟着分享链接一起发出去。',pickAv:'选择头像',avNum:'用号码',share:'分享链接',shareTip:'生成一个包含当前战术的链接，球员打开后会自动播放。',linkCopied:'链接已复制，可以发给球员了',sharedLoaded:'已打开分享的战术：{0}',badLink:'这个分享链接读不出来',addStep:'添加一步',court:'半场战术板'},
 en:{title:'Basketball',doc:'Basketball Playbook',namePh:'Play name',tools:'Drawing tools',undo:'Undo',clr:'Clear step',def:'Show defense',steps:'Steps (moves in a step run together by default; use Order to set what goes first)',notePh:'Add a note for this step, shown during playback',delstep:'Delete step',blank:'New blank play',lib:'Play library',save:'Save',delsave:'Delete',libtip:'Sample plays can be loaded anytime. Saved plays stay in this browser only; use the JSON below to move them to another device.',io:'Export / import JSON',copy:'Copy',imp:'Import',legend:'Legend',lg1:'Run',lg2:'Dribble',lg3:'Screen',lg4:'Pass / shot',load:'Load a play…',samples:'Sample plays',mine:'My plays',replay:'Replay',prev:'Previous step',next:'Next step',play:'Play',pause:'Pause',scrub:'Progress',speed:'Speed',
  t_place:'Place',t_run:'Run',t_screen:'Screen',t_pass:'Pass',t_shoot:'Shoot',t_order:'Order',h_order:'Tap the numbers on paths and pass lines to set the order: same number = at the same time, lower number goes first. You can also tap a player.',t_erase:'Erase',h_shoot:'Tap anywhere on the court to have this step’s ball handler shoot (after the moves finish). You can also drag the ball to the hoop with Pass.',shotSet:'{0} shoots',
  h_place:'Drag players to set their starting spots (step 1 only). Tap an offensive player to give her the ball.',h_run:'Normal movement: press on a player and drag where she runs. A path drawn by the ball handler shows as a dribble.',h_screen:'Drag from a player to the screen spot; the end shows a screen bar.',h_pass:'Drag from the ball handler to a teammate; drag to the hoop to shoot. After a shot, drag from the hoop to the rebounder.',h_erase:'Tap a player to remove her path and passes in this step.',
- placeOnly:'Placing works in step 1 only; later spots come from the paths',noBall:'No ball in this step',fromHolder:'Start the drag from the ball handler ({0})',gave:'Ball to {0}',shot:'Shot',newStep:'Step {0}: draw from where the last step ended',nothingUndo:'Nothing to undo',keepOne:'Keep at least one step',newDone:'New play started. Undo brings the last one back',loaded:'Loaded: {0}',overwrote:'Saved over: {0}',saved:'Saved: {0}',notInLib:'No saved play has this name',deleted:'Deleted from library',copied:'Copied',manual:'Copy the selected text by hand',imported:'Imported',badJson:"That JSON isn't valid",untitled:'Untitled play',newName:'New play',hoop:'hoop',num:'#{0}',stepN:'Step {0}',share:'Share link',shareTip:'Makes a link that holds this play. Players who open it see it play automatically.',linkCopied:'Link copied. Send it to your players',sharedLoaded:'Opened shared play: {0}',badLink:'This share link could not be read',addStep:'Add step',court:'Half-court play board'}};
+ placeOnly:'Placing works in step 1 only; later spots come from the paths',noBall:'No ball in this step',fromHolder:'Start the drag from the ball handler ({0})',gave:'Ball to {0}',shot:'Shot',newStep:'Step {0}: draw from where the last step ended',nothingUndo:'Nothing to undo',keepOne:'Keep at least one step',newDone:'New play started. Undo brings the last one back',loaded:'Loaded: {0}',overwrote:'Saved over: {0}',saved:'Saved: {0}',notInLib:'No saved play has this name',deleted:'Deleted from library',copied:'Copied',manual:'Copy the selected text by hand',imported:'Imported',badJson:"That JSON isn't valid",untitled:'Untitled play',newName:'New play',hoop:'hoop',num:'#{0}',stepN:'Step {0}',players:'Players',plTip:'Name your players and pick cartoon avatars. Names replace the numbers and travel with share links.',pickAv:'Choose avatar',avNum:'Use number',share:'Share link',shareTip:'Makes a link that holds this play. Players who open it see it play automatically.',linkCopied:'Link copied. Send it to your players',sharedLoaded:'Opened shared play: {0}',badLink:'This share link could not be read',addStep:'Add step',court:'Half-court play board'}};
 const PEN=[['Pick & Roll',['#4 comes up and screens on the ball handler’s right','#1 drives right off the screen; #4 rolls to the rim','The defense is stretched: #1 bounce-passes to #4 under the rim','#4 finishes the layup']],
 ['Give & Go',['#1 passes to #2 on the right wing','#1 jabs left, then cuts in front of her defender to the rim; #2 passes back','#1 catches and lays it in']],
 ['Down Screen',['#4 screens down for #3','#3 comes off the screen to the left wing; #1 passes','#3 catches and shoots']],
@@ -245,7 +258,19 @@ const shifted=(p,s)=>{const dx=s[0]-p[0][0],dy=s[1]-p[0][1];return p.map(q=>[q[0
 const vis=id=>showD||id[0]!=='d';
 const fp=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
 const lastOf=a=>a[a.length-1];
-const nameOf=id=>id==='hoop'?L('hoop'):(id[0]==='o'?L('num',id.slice(1)):'X'+id.slice(1));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pById=id=>play.players.find(p=>p.id===id);
+const defName=p=>p.t==='o'?L('num',p.n):p.n;
+const nameOf=id=>{if(id==='hoop')return L('hoop');const p=pById(id);return p?(p.nm||defName(p)):id};
+const AV=[['#f6d2b5','#2b1a10','pony'],['#e8b48f','#5a3420','bun'],['#8d5a3b','#111','puffs'],['#c98b5e','#2b1a10','braids'],['#f6d2b5','#c58b3c','pony'],['#8d5a3b','#111','curly'],['#e8b48f','#111','short'],['#c98b5e','#5a3420','headband'],['#f6d2b5','#8a2b1a','bun'],['#e8b48f','#2b1a10','braids']];
+function avDef([sk,hr,st],i){const back={pony:`<ellipse cx="10" cy="5" rx="4" ry="8" fill="${hr}" transform="rotate(-20 10 5)"/>`,bun:`<circle cy="-11.5" r="5" fill="${hr}"/>`,puffs:`<circle cx="-10" cy="-8" r="6" fill="${hr}"/><circle cx="10" cy="-8" r="6" fill="${hr}"/>`,braids:`<rect x="-12" y="-1" width="4.5" height="14" rx="2.2" fill="${hr}"/><rect x="7.5" y="-1" width="4.5" height="14" rx="2.2" fill="${hr}"/>`,curly:`<circle cy="-1" r="13" fill="${hr}"/>`,short:`<path d="M-11.5 5Q-12.5-12.5 0-12.5Q12.5-12.5 11.5 5z" fill="${hr}"/>`,headband:`<path d="M-11.5 5Q-12.5-12.5 0-12.5Q12.5-12.5 11.5 5z" fill="${hr}"/>`}[st];
+ return`<symbol id="av${i}" viewBox="-16 -16 32 32"><g clip-path="url(#avc)">${back}<path d="M-14 16Q-13 10.5 0 10.5Q13 10.5 14 16z" fill="#fff" opacity=".92"/><circle cy="2" r="9.5" fill="${sk}"/><path d="M-9.6 1.5Q-10.2-9.2 0-9.2Q10.2-9.2 9.6 1.5Q7-4 1.5-4.6Q-4.5-5.2-9.6 1.5z" fill="${hr}"/>${st==='headband'?'<rect x="-10" y="-5.6" width="20" height="3" rx="1.5" fill="#fff"/>':''}<circle cx="-3.4" cy="2.4" r="1.3" fill="#1d1208"/><circle cx="3.4" cy="2.4" r="1.3" fill="#1d1208"/><circle cx="-5.6" cy="5.4" r="1.6" fill="#ff8a8a" opacity=".45"/><circle cx="5.6" cy="5.4" r="1.6" fill="#ff8a8a" opacity=".45"/><path d="M-2.8 6Q0 8.4 2.8 6" fill="none" stroke="#7a2b1a" stroke-width="1.2" stroke-linecap="round"/></g></symbol>`}
+svg.querySelector('defs').insertAdjacentHTML('beforeend','<clipPath id="avc"><circle r="15"/></clipPath>'+AV.map(avDef).join(''));
+const hasAv=p=>Number.isInteger(p.av)&&p.av>=0&&p.av<AV.length;
+const avBg=p=>p.t==='o'?OC:'#c9d6e8';
+function avIcon(p,a){const v=a===undefined?(hasAv(p)?p.av:-1):a;return`<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="15" fill="${avBg(p)}" stroke="${p.t==='o'?'#fff8ec':DC}" stroke-width="2"/>${v>=0?`<use href="#av${v}" x="-16" y="-16" width="32" height="32"/>`:`<text y="${p.t==='o'?6:4.5}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${p.t==='o'?17:12}" fill="${p.t==='o'?'#fff':DC}">${esc(p.n)}</text>`}</svg>`}
+function playersUI(){$('#plist').innerHTML=play.players.filter(p=>p.t==='o'||showD).map(p=>`<div class="pl"><button class="avb" data-av="${p.id}" aria-label="${esc(L('pickAv')+' '+defName(p))}">${avIcon(p)}</button><input data-nm="${p.id}" maxlength="10" aria-label="${esc(defName(p))}" placeholder="${esc(defName(p))}" value="${esc(p.nm||'')}"></div><div class="pick" data-for="${p.id}" hidden></div>`).join('')}
+
 
 function stateAt(k){const pos={};play.players.forEach(p=>pos[p.id]=[p.x,p.y]);let h=play.ball;
  for(let i=0;i<k;i++){const s=play.steps[i];for(const id in s.moves){if(pos[id]){const q=shifted(s.moves[id].p,pos[id]);pos[id]=lastOf(q)}}if(s.pass&&s.pass.f===h)h=s.pass.t}
@@ -290,8 +315,10 @@ function render(){const f=frame(T),still=!playing&&f.atStart;let h='';badges=[];
  if(f.holder==='hoop'&&!f.inAir)h+=`<circle cx="250" cy="52" r="20" fill="none" stroke="#ffcf5a" stroke-width="4" opacity=".9"/>`;
  for(const p of play.players){if(!vis(p.id))continue;const[x,y]=f.pos[p.id],hl=draft&&draft.id===p.id;
   if(hl)h+=`<circle cx="${x}" cy="${y}" r="24" fill="#ffcf5a" opacity=".55"/>`;
-  h+=p.t==='o'?`<circle cx="${x}" cy="${y}" r="16" fill="${OC}" stroke="#fff8ec" stroke-width="2.5"/><text x="${x}" y="${y+6.5}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="19" fill="#fff">${p.n}</text>`
-   :`<circle cx="${x}" cy="${y}" r="15" fill="#fff8ec" stroke="${DC}" stroke-width="3"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="${DC}">${p.n}</text>`}
+  if(hasAv(p)){h+=`<circle cx="${x}" cy="${y}" r="16" fill="${avBg(p)}"/><use href="#av${p.av}" x="${x-16}" y="${y-16}" width="32" height="32"/><circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${p.t==='o'?'#fff8ec':DC}" stroke-width="2.5"/>`;if(!p.nm)h+=`<circle cx="${x+13}" cy="${y+12}" r="7.5" fill="${p.t==='o'?OC:DC}" stroke="#fff" stroke-width="1.5"/><text x="${x+13}" y="${y+16}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="11" fill="#fff">${esc(p.n)}</text>`}
+  else h+=p.t==='o'?`<circle cx="${x}" cy="${y}" r="16" fill="${OC}" stroke="#fff8ec" stroke-width="2.5"/><text x="${x}" y="${y+6.5}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="19" fill="#fff">${p.n}</text>`
+   :`<circle cx="${x}" cy="${y}" r="15" fill="#fff8ec" stroke="${DC}" stroke-width="3"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="${DC}">${p.n}</text>`;
+  if(p.nm)h+=`<text x="${x}" y="${y+32}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" stroke="#2b1d13" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(p.nm)}</text>`}
  if(f.ball){let[x,y]=f.ball;if(!f.inAir&&f.holder&&f.holder!=='hoop'){x+=13;y+=11}const big=f.pass&&f.pass.t==='hoop'?2.2:1,r=8.5+4*f.air*Math.min(big,1.6);
   h+=`<ellipse cx="${x+3}" cy="${y+4+10*f.air*big}" rx="${r}" ry="${r*.6}" fill="#000" opacity=".22"/><use href="#ball" x="${x-r*1.1}" y="${y-14*f.air*big-r*1.1}" width="${r*2.2}" height="${r*2.2}" transform="rotate(${(T*400)%360} ${x} ${y-14*f.air*big})"/>`}
  if(draft&&draft.type==='path'&&draft.pts.length>1)h+=`<path d="${smooth(draft.pts)}" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>`;
@@ -310,12 +337,12 @@ function ui(){$('#pi').setAttribute('d',playing?'M6 5h4v14H6zm8 0h4v14h-4z':'M8 
  if(document.activeElement!==$('#name'))$('#name').value=play.name||''}
 
 function stepsUI(){$('#chips').innerHTML=play.steps.map((s,i)=>`<button data-n="${i}" aria-label="${L('stepN',i+1)}">${i+1}</button>`).join('')+`<button class="add" id="addstep" aria-label="${L('addStep')}">+</button>`}
-function libUI(){const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function libUI(){
  $('#lib').innerHTML=`<option value="">${L('load')}</option><optgroup label="${L('samples')}">`+PRESETS.map((p,i)=>`<option value="p${i}">${esc(lang==='en'?p.en:p.name)}</option>`).join('')+'</optgroup>'+(saved.length?`<optgroup label="${L('mine')}">`+saved.map((p,i)=>`<option value="s${i}">${esc(p.name)}</option>`).join('')+'</optgroup>':'')}
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 function push(){undoS.push(clone(play));if(undoS.length>60)undoS.shift()}
-function changed(){store.set('cb-current-v1',play);refreshShare();cur=Math.min(cur,play.steps.length-1);stepsUI();render();ui()}
+function changed(){store.set('cb-current-v1',play);refreshShare();cur=Math.min(cur,play.steps.length-1);stepsUI();playersUI();render();ui()}
 function pause(){playing=false;ui()}
 function goStep(i){pause();cur=clamp(i,0,play.steps.length-1);T=tl().S[cur];render();ui()}
 
@@ -375,7 +402,12 @@ $('#undo').onclick=()=>{if(!undoS.length){toast(L('nothingUndo'));return}play=un
 $('#clr').onclick=()=>{push();const st=play.steps[cur];st.moves={};st.pass=null;changed()};
 $('#delstep').onclick=()=>{if(play.steps.length<2){toast(L('keepOne'));return}push();play.steps.splice(cur,1);cur=Math.max(0,cur-1);T=tl().S[cur];pause();changed()};
 $('#blank').onclick=()=>{push();play=blank();cur=0;T=0;pause();changed();toast(L('newDone'))};
-$('#def').onchange=e=>{showD=e.target.checked;render()};
+$('#def').onchange=e=>{showD=e.target.checked;playersUI();render()};
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.av){const id=b.dataset.av,pk=$(`.pick[data-for="${id}"]`),open=pk.hidden;document.querySelectorAll('.pick').forEach(x=>{x.hidden=true;x.innerHTML=''});
+  if(open){const p=pById(id);pk.innerHTML=[-1,...AV.keys()].map(i=>`<button data-set="${id}:${i}" class="${(hasAv(p)?p.av:-1)===i?'on':''}" aria-label="${i<0?L('avNum'):L('pickAv')+' '+(i+1)}">${avIcon(p,i)}</button>`).join('');pk.hidden=false}}
+ else if(b.dataset.set){const[id,i]=b.dataset.set.split(':');const p=pById(id);push();if(+i<0)delete p.av;else p.av=+i;changed()}});
+$('#plist').addEventListener('input',e=>{const id=e.target.dataset.nm;if(!id)return;const p=pById(id),v=e.target.value.trim();if(v)p.nm=v;else delete p.nm;store.set('cb-current-v1',play);refreshShare();render()});
 $('#lib').onchange=e=>{const v=e.target.value;if(!v)return;push();play=clone(v[0]==='p'?PRESETS[+v.slice(1)]:saved[+v.slice(1)].data);if(v[0]==='s')play.name=saved[+v.slice(1)].name;else if(lang==='en')play.name=play.en;cur=0;T=0;pause();changed();e.target.value='';toast(L('loaded',play.name))};
 $('#save').onclick=()=>{const nm=(play.name||'').trim()||L('untitled');play.name=nm;const i=saved.findIndex(s=>s.name===nm);const rec={name:nm,data:clone(play)};if(i>=0)saved[i]=rec;else saved.push(rec);store.set('cb-plays-v1',saved);libUI();ui();toast(L(i>=0?'overwrote':'saved',nm))};
 $('#delsave').onclick=()=>{const i=saved.findIndex(s=>s.name===(play.name||'').trim());if(i<0){toast(L('notInLib'));return}saved.splice(i,1);store.set('cb-plays-v1',saved);libUI();toast(L('deleted'))};
@@ -391,7 +423,7 @@ function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-CN';docu
  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.ia)));
  for(const k of['replay','prev','next']){$('#'+k).setAttribute('aria-label',L(k));$('#'+k).title=L(k)}
  $('#scrub').setAttribute('aria-label',L('scrub'));svg.setAttribute('aria-label',L('court'));
- toolsUI();speedUI();stepsUI();libUI();render();ui()}
+ toolsUI();speedUI();stepsUI();libUI();playersUI();render();ui()}
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===lang)return;
  const old=lang;lang=b.dataset.l;try{localStorage.setItem('cb-lang',lang)}catch(_){}
  const p=PRESETS.find(q=>q.name===play.name||q.en===play.name);if(p)play.name=lang==='en'?p.en:p.name;
