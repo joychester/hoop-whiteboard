@@ -405,19 +405,20 @@ async function pipe(u8,cs){return new Uint8Array(await new Response(new Blob([u8
 async function encPlay(p){const u8=new TextEncoder().encode(JSON.stringify(p));if(window.CompressionStream){try{return'z'+b64e(await pipe(u8,new CompressionStream('deflate-raw')))}catch(e){}}return'j'+b64e(u8)}
 async function decPlay(s){let u8=b64d(s.slice(1));if(s[0]==='z')u8=await pipe(u8,new DecompressionStream('deflate-raw'));return JSON.parse(new TextDecoder().decode(u8))}
 const base=()=>/github\.io$/.test(location.hostname)?location.origin+location.pathname:SHARE_BASE;
-let shareURL='',shareN=0;
-async function refreshShare(){const n=++shareN,u=base()+'#p='+await encPlay(play);if(n===shareN){shareURL=u;if(!$('#shareBox').hidden)$('#shareUrl').value=u}}
+let shareURL='',shareJ='',shareN=0;
+async function refreshShare(){const n=++shareN,j=JSON.stringify(play),u=base()+'#p='+await encPlay(play);if(n===shareN){shareURL=u;shareJ=j;if(!$('#shareBox').hidden)$('#shareUrl').value=u}}
 async function copyText(u){try{await navigator.clipboard.writeText(u);toast(L('linkCopied'))}catch(_){$('#shareUrl').focus();$('#shareUrl').select();toast(L('manual'))}}
-$('#share').onclick=async()=>{const u=shareURL||(await refreshShare(),shareURL);$('#shareUrl').value=u;$('#shareBox').hidden=false;
+$('#share').onclick=async()=>{if(!shareURL||shareJ!==JSON.stringify(play))await refreshShare();const u=shareURL;$('#shareUrl').value=u;$('#shareBox').hidden=false;
  if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({title:play.name||L('doc'),url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
  copyText(u)};
 $('#copyLink').onclick=()=>copyText($('#shareUrl').value);
 applyLang();refreshShare();
-(async()=>{const m=location.hash.match(/^#p=([\w-]+)$/);if(!m)return;
+async function loadHash(){const m=location.hash.match(/^#p=([\w-]+)$/);if(!m)return;
  try{const d=await decPlay(m[1]);if(!Array.isArray(d.players)||!Array.isArray(d.steps)||!d.steps.length)throw 0;
   d.steps.forEach(s=>{s.moves=s.moves||{};s.pass=s.pass||null;s.note=s.note||''});push();play=d;cur=0;T=0;pause();changed();toast(L('sharedLoaded',play.name||''));
   try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}setTimeout(start,800)}
- catch(e){toast(L('badLink'))}})();
+ catch(e){toast(L('badLink'))}}
+window.addEventListener('hashchange',loadHash);loadHash();
 }
 </script>
 </body>
